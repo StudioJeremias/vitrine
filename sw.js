@@ -1,0 +1,6 @@
+// Só avisos: não guarda página nenhuma, para a vitrine nunca ficar velha. Os horários são os mesmos de vitrine.html
+const N=20,ABRE=540,FECHA=1110,DURA=20,ini=i=>ABRE+Math.floor(i*(FECHA-ABRE-DURA)/(N-1)),hm=m=>String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("push",e=>{const[h,m]=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"America/Sao_Paulo"}).format(new Date()).split(":"),t=h*60+ +m,s=new Date().getDay()%6,i=[...Array(N).keys()].find(i=>t>=ini(i)&&t<ini(i)+DURA);
+e.waitUntil(self.registration.showNotification(s&&i!=null?"Hora de mandar uma mensagem":"Avisos ligados",{body:s&&i!=null?"Horário aberto até "+hm(ini(i)+DURA)+". Toque para abrir.":"Você vai receber um aviso a cada horário de envio.",icon:"icone-192.png",tag:"envio",renotify:true}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(async l=>{const c=l.find(c=>new URL(c.url).pathname=="/vitrine/");if(c){c.postMessage("envios");return c.focus()}return clients.openWindow("/vitrine/?envios")}))});
